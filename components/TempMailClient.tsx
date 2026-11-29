@@ -90,10 +90,30 @@ export function TempMailClient({ domains, initialEmail }: TempMailClientProps) {
     };
   }, [activeEmail, page, fetchInbox]);
 
+  // Pelanggan sering menempel email lengkap ke kolom username. Kalau bagian setelah @
+  // adalah domain kita, pindahkan ke pilihan domain supaya tidak jadi "user<domain>@<domain>".
+  // Domain lain dibiarkan dulu (mungkin masih diketik) dan dibuang saat Generate.
+  function handleUsernameChange(value: string) {
+    const clean = value.toLowerCase().replace(/[^a-z0-9._@-]/g, '');
+    const at = clean.indexOf('@');
+    const typedDomain = at === -1 ? '' : clean.slice(at + 1);
+    if (domains.includes(typedDomain)) {
+      setUsername(clean.slice(0, at));
+      setDomain(typedDomain);
+    } else {
+      setUsername(clean);
+    }
+  }
+
   function generate() {
-    const user = username.trim() || randomUsername();
+    const clean = username.trim().toLowerCase();
+    const at = clean.indexOf('@');
+    const typedDomain = at === -1 ? '' : clean.slice(at + 1);
+    const useDomain = domains.includes(typedDomain) ? typedDomain : domain;
+    const user = (at === -1 ? clean : clean.slice(0, at)) || randomUsername();
     setUsername(user);
-    const addr = `${user}@${domain}`;
+    setDomain(useDomain);
+    const addr = `${user}@${useDomain}`;
     setActiveEmail(addr);
     setSelectedEmail(null);
     setEmailBody(null);
@@ -191,7 +211,7 @@ export function TempMailClient({ domains, initialEmail }: TempMailClientProps) {
               type="text"
               placeholder="username"
               value={username}
-              onChange={(e) => setUsername(e.target.value.replace(/[^a-z0-9._-]/gi, '').toLowerCase())}
+              onChange={(e) => handleUsernameChange(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && generate()}
               className="w-full min-w-0 sm:flex-1 bg-[#252525] border border-white/10 rounded-xl px-4 py-3 text-sm text-gray-100 placeholder-gray-500 focus:outline-none focus:border-white/30 transition-colors font-mono"
             />
@@ -351,10 +371,10 @@ export function TempMailClient({ domains, initialEmail }: TempMailClientProps) {
             </div>
           ) : emails.length === 0 ? (
             /* Empty inbox */
-            <div className="flex flex-col items-center justify-center py-20 text-center gap-3">
+            <div className="flex flex-col items-center justify-center px-5 py-20 text-center gap-3">
               <div className="text-5xl opacity-20">📭</div>
               <p className="text-gray-400 text-sm font-medium">Inbox kosong</p>
-              <p className="text-gray-600 text-xs">Email yang masuk ke <span className="font-mono text-gray-400">{activeEmail}</span> akan muncul di sini</p>
+              <p className="text-gray-600 text-xs">Email yang masuk ke <span className="font-mono text-gray-400 break-all">{activeEmail}</span> akan muncul di sini</p>
             </div>
           ) : (
             <div className="divide-y divide-white/5">
