@@ -184,30 +184,31 @@ export function TempMailClient({ domains, initialEmail }: TempMailClientProps) {
         </div>
 
         {/* Generator card */}
-        <div className="w-full bg-[#1a1a1a] rounded-2xl border border-white/10 p-5 flex flex-col gap-3">
-          {/* Row 1: username + domain + generate */}
-          <div className="flex gap-2">
+        <div className="w-full bg-[#1a1a1a] rounded-2xl border border-white/10 p-4 sm:p-5 flex flex-col gap-3">
+          {/* Row 1: username + domain + generate (HP: username di atas, domain + Generate di bawah) */}
+          <div className="flex flex-col sm:flex-row gap-2">
             <input
               type="text"
               placeholder="username"
               value={username}
               onChange={(e) => setUsername(e.target.value.replace(/[^a-z0-9._-]/gi, '').toLowerCase())}
               onKeyDown={(e) => e.key === 'Enter' && generate()}
-              className="flex-1 bg-[#252525] border border-white/10 rounded-xl px-4 py-3 text-sm text-gray-100 placeholder-gray-500 focus:outline-none focus:border-white/30 transition-colors font-mono"
+              className="w-full min-w-0 sm:flex-1 bg-[#252525] border border-white/10 rounded-xl px-4 py-3 text-sm text-gray-100 placeholder-gray-500 focus:outline-none focus:border-white/30 transition-colors font-mono"
             />
 
+            <div className="flex gap-2 min-w-0">
             {/* Domain dropdown */}
-            <div className="relative" ref={dropdownRef}>
+            <div className="relative flex-1 min-w-0 sm:flex-none" ref={dropdownRef}>
               <button
                 onClick={() => setDomainOpen((o) => !o)}
-                className="flex items-center gap-2 bg-[#252525] border border-white/10 rounded-xl px-4 py-3 text-sm text-gray-300 hover:border-white/30 transition-colors whitespace-nowrap"
+                className="w-full flex items-center gap-1.5 sm:gap-2 bg-[#252525] border border-white/10 rounded-xl px-3 sm:px-4 py-3 text-sm text-gray-300 hover:border-white/30 transition-colors whitespace-nowrap"
               >
                 <span className="text-gray-500">@</span>
-                <span className="font-mono">{domain}</span>
-                <span className="text-gray-500 text-xs ml-1">▾</span>
+                <span className="font-mono truncate text-[13px] sm:text-sm">{domain}</span>
+                <span className="text-gray-500 text-xs ml-auto sm:ml-1">▾</span>
               </button>
               {domainOpen && (
-                <div className="absolute top-full mt-2 right-0 z-50 min-w-[200px] bg-[#1e1e1e] border border-white/15 rounded-xl shadow-2xl overflow-hidden animate-fade-in">
+                <div className="absolute top-full mt-2 left-0 right-0 sm:left-auto z-50 min-w-[200px] bg-[#1e1e1e] border border-white/15 rounded-xl shadow-2xl overflow-hidden animate-fade-in">
                   <div className="px-3 py-2 text-xs text-gray-500 border-b border-white/10 uppercase tracking-wider">
                     {domains.length} Domain · Scroll ↕
                   </div>
@@ -228,15 +229,16 @@ export function TempMailClient({ domains, initialEmail }: TempMailClientProps) {
 
             <button
               onClick={generate}
-              className="bg-white text-black font-semibold rounded-xl px-5 py-3 text-sm hover:bg-gray-200 transition-colors"
+              className="shrink-0 bg-white text-black font-semibold rounded-xl px-4 sm:px-5 py-3 text-sm hover:bg-gray-200 transition-colors"
             >
               Generate
             </button>
+            </div>
           </div>
 
           {/* Row 2: search/paste */}
           <div className="flex gap-2">
-            <div className="flex-1 flex items-center gap-2 bg-[#252525] border border-white/10 rounded-xl px-4 py-2.5">
+            <div className="flex-1 min-w-0 flex items-center gap-2 bg-[#252525] border border-white/10 rounded-xl px-4 py-2.5">
               <span className="text-gray-500 text-sm">🔍</span>
               <input
                 type="text"
@@ -244,12 +246,12 @@ export function TempMailClient({ domains, initialEmail }: TempMailClientProps) {
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-                className="flex-1 bg-transparent text-sm text-gray-300 placeholder-gray-600 focus:outline-none"
+                className="flex-1 min-w-0 bg-transparent text-sm text-gray-300 placeholder-gray-600 focus:outline-none"
               />
             </div>
             <button
               onClick={handleSearch}
-              className="bg-[#252525] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-gray-300 hover:bg-white/5 transition-colors"
+              className="shrink-0 bg-[#252525] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-gray-300 hover:bg-white/5 transition-colors"
             >
               Cek
             </button>
@@ -282,9 +284,9 @@ export function TempMailClient({ domains, initialEmail }: TempMailClientProps) {
 
           {/* Active email display */}
           {activeEmail && (
-            <div className="flex items-center gap-2 px-1">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 px-1">
               <span className="text-xs text-gray-500">Email aktif:</span>
-              <span className="text-sm font-mono text-green-400">{activeEmail}</span>
+              <span className="text-sm font-mono text-green-400 break-all">{activeEmail}</span>
               <span className="text-xs text-gray-600 ml-auto">Auto-refresh 15d</span>
             </div>
           )}
@@ -308,12 +310,12 @@ export function TempMailClient({ domains, initialEmail }: TempMailClientProps) {
                 ← Kembali ke inbox
               </button>
               <div className="mb-4">
-                <h2 className="text-lg font-semibold mb-1">{selectedEmail.subject}</h2>
+                <h2 className="text-lg font-semibold mb-1 break-words">{selectedEmail.subject}</h2>
                 <div className="text-sm text-gray-400">
-                  Dari: <span className="text-gray-300">{selectedEmail.from_name ? `${selectedEmail.from_name} <${selectedEmail.from_address}>` : selectedEmail.from_address}</span>
+                  Dari: <span className="text-gray-300 break-all">{selectedEmail.from_name ? `${selectedEmail.from_name} <${selectedEmail.from_address}>` : selectedEmail.from_address}</span>
                 </div>
                 <div className="text-sm text-gray-400">
-                  Ke: <span className="text-gray-300">{selectedEmail.to_address}</span>
+                  Ke: <span className="text-gray-300 break-all">{selectedEmail.to_address}</span>
                 </div>
                 <div className="text-xs text-gray-600 mt-1">{new Date(selectedEmail.received_at).toLocaleString('id-ID')}</div>
               </div>
@@ -373,7 +375,7 @@ export function TempMailClient({ domains, initialEmail }: TempMailClientProps) {
                   >
                     {/* Subject (primary) + time */}
                     <div className="flex items-start justify-between gap-2 mb-0.5">
-                      <span className={`text-sm leading-snug ${!email.is_read ? 'font-semibold text-white' : 'font-medium text-gray-300'}`}>
+                      <span className={`min-w-0 break-words text-sm leading-snug ${!email.is_read ? 'font-semibold text-white' : 'font-medium text-gray-300'}`}>
                         {email.subject}
                       </span>
                       <span className="text-xs text-gray-500 flex-shrink-0 mt-0.5">{timeAgo(email.received_at)}</span>
@@ -429,18 +431,18 @@ export function TempMailClient({ domains, initialEmail }: TempMailClientProps) {
         </div>
 
         {/* Stats bar */}
-        <div className="w-full grid grid-cols-3 gap-3">
-          <div className="bg-[#1a1a1a] border border-white/10 rounded-2xl p-4 text-center">
-            <div className="text-xs font-semibold text-green-400 uppercase tracking-wider mb-1">● Email Diterima</div>
-            <div className="text-2xl font-bold">{total > 0 ? total.toLocaleString() : '—'}</div>
+        <div className="w-full grid grid-cols-3 gap-2 sm:gap-3">
+          <div className="min-w-0 bg-[#1a1a1a] border border-white/10 rounded-2xl p-3 sm:p-4 text-center">
+            <div className="text-[10px] sm:text-xs font-semibold text-green-400 uppercase tracking-wide sm:tracking-wider mb-1">● Email Diterima</div>
+            <div className="text-xl sm:text-2xl font-bold">{total > 0 ? total.toLocaleString() : '—'}</div>
           </div>
-          <div className="bg-[#1a1a1a] border border-white/10 rounded-2xl p-4 text-center">
-            <div className="text-xs font-semibold text-blue-400 uppercase tracking-wider mb-1">● Domain Aktif</div>
-            <div className="text-2xl font-bold">{domains.length}</div>
+          <div className="min-w-0 bg-[#1a1a1a] border border-white/10 rounded-2xl p-3 sm:p-4 text-center">
+            <div className="text-[10px] sm:text-xs font-semibold text-blue-400 uppercase tracking-wide sm:tracking-wider mb-1">● Domain Aktif</div>
+            <div className="text-xl sm:text-2xl font-bold">{domains.length}</div>
           </div>
-          <div className="bg-[#1a1a1a] border border-white/10 rounded-2xl p-4 text-center">
-            <div className="text-xs font-semibold text-yellow-400 uppercase tracking-wider mb-1">● OTP & Verifikasi</div>
-            <div className="text-2xl font-bold">Instan</div>
+          <div className="min-w-0 bg-[#1a1a1a] border border-white/10 rounded-2xl p-3 sm:p-4 text-center">
+            <div className="text-[10px] sm:text-xs font-semibold text-yellow-400 uppercase tracking-wide sm:tracking-wider mb-1">● OTP & Verifikasi</div>
+            <div className="text-xl sm:text-2xl font-bold">Instan</div>
           </div>
         </div>
       </main>
